@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR by Ujjol</title>
+    <script type="text/javascript" src="https://unpkg.com/qr-code-styling@1.5.0/lib/qr-code-styling.js"></script>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --bg: #000000;
+            --surface: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: var(--bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .main-container {
+            display: flex;
+            background: var(--surface);
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+            gap: 2rem;
+            flex-wrap: wrap;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        /* Left Side: Controls */
+        .controls {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        h2 { margin-top: 0; color: #333; }
+
+        .group { margin-bottom: 15px; }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #555;
+        }
+
+        input[type="text"], input[type="file"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            outline: none;
+        }
+
+        .color-row {
+            display: flex;
+            gap: 15px;
+        }
+
+        input[type="color"] {
+            border: none;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            background: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn-gen { background-color: var(--primary); color: white; }
+        .btn-gen:hover { background-color: #ff0000; }
+
+        .btn-down { background-color: #ff0000; color: white; margin-top: 10px;}
+        .btn-down:hover { background-color: #ff0000; }
+
+        /* Right Side: Preview */
+        .preview-area {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #eee;
+            border-radius: 12px;
+            min-width: 300px;
+            min-height: 350px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="main-container">
+    <div class="controls">
+        <h2>QR by Ujjol</h2>
+        
+        <div class="group">
+            <label>Website URL or Text</label>
+            <input type="text" id="data-input" placeholder="https://example.com" value="https://ieducationbd.com">
+        </div>
+
+        <div class="group">
+            <label>Upload Logo (Optional)</label>
+            <input type="file" id="logo-input" accept="image/*">
+        </div>
+
+        <div class="color-row">
+            <div class="group">
+                <label>Dots Color</label>
+                <input type="color" id="dots-color" value="#000000">
+            </div>
+            <div class="group">
+                <label>Background</label>
+                <input type="color" id="bg-color" value="#ffffff">
+            </div>
+        </div>
+
+        <button class="btn-gen" onclick="updateQRCode()">Update QR Code</button>
+        <button class="btn-down" onclick="downloadQR()">Download Image</button>
+    </div>
+
+    <div class="preview-area" id="canvas"></div>
+</div>
+
+<script>
+    // 1. Initialize the QR Code instance
+    const qrCode = new QRCodeStyling({
+        width: 300,
+        height: 300,
+        type: "svg", // Render as SVG for crisp quality
+        data: "https://i.com",
+        image: "", // Logo starts empty
+        dotsOptions: {
+            color: "#000000",
+            type: "rounded" // Options: 'rounded', 'dots', 'classy', 'classy-rounded', 'square', 'extra-rounded'
+        },
+        backgroundOptions: {
+            color: "#ffffff",
+        },
+        imageOptions: {
+            crossOrigin: "anonymous",
+            margin: 10 // Space around the logo
+        }
+    });
+
+    // 2. Render initial QR code
+    qrCode.append(document.getElementById("canvas"));
+
+    // 3. Update Function
+    function updateQRCode() {
+        const data = document.getElementById("data-input").value;
+        const dotsColor = document.getElementById("dots-color").value;
+        const bgColor = document.getElementById("bg-color").value;
+        const logoInput = document.getElementById("logo-input");
+
+        // Basic Update options
+        const updateOptions = {
+            data: data,
+            dotsOptions: {
+                color: dotsColor
+            },
+            backgroundOptions: {
+                color: bgColor
+            }
+        };
+
+        // Handle Logo Upload
+        if (logoInput.files && logoInput.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                // When file is read, add it to options and update
+                updateOptions.image = e.target.result;
+                qrCode.update(updateOptions);
+            }
+            reader.readAsDataURL(logoInput.files[0]);
+        } else {
+            // If no new logo selected, just update colors/text
+            qrCode.update(updateOptions);
+        }
+    }
+
+    // 4. Download Function
+    function downloadQR() {
+        qrCode.download({ name: "custom-qr", extension: "png" });
+    }
+</script>
+
+</body>
+</html>
